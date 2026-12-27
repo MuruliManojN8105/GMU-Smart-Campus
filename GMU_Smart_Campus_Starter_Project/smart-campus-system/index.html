@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="GM University Smart Campus Management System">
+  <title>GM University | Smart Campus</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="crest">GM</span><span><b>SMART CAMPUS</b><small>GM University · Student Portal</small></span></a>
+    <nav><a href="#features">Features</a><a href="#help">Help</a><button id="logoutBtn" class="btn btn-outline hidden">Log out</button></nav>
+  </header>
+
+  <section class="hero">
+    <div><span class="eyebrow">ONE PLATFORM · SMARTER CAMPUS</span>
+      <h1>Welcome to your<br><em>Smart Campus</em></h1>
+      <p>Access academic information, campus updates and student services in one simple place.</p>
+    </div>
+    <div class="hero-mark">✦<small>LEARN · CONNECT · GROW</small></div>
+  </section>
+
+  <main>
+    <div id="setupNotice" class="notice warning hidden">
+      <b>Website setup required.</b> Open <code>app.js</code> and add your Supabase Project URL and anon key. Follow the README.
+    </div>
+
+    <section id="authSection" class="auth-layout">
+      <div class="panel auth-panel">
+        <div class="tabs"><button id="loginTab" class="tab active">Login</button><button id="signupTab" class="tab">Create student account</button></div>
+        <form id="authForm">
+          <label>Email address<input id="email" type="email" placeholder="you@example.com" autocomplete="email" required></label>
+          <label>Password<input id="password" type="password" placeholder="At least 8 characters" autocomplete="current-password" minlength="8" required></label>
+          <button class="btn btn-primary full" id="authSubmit" type="submit">Login</button>
+          <p id="authMessage" class="message" aria-live="polite"></p>
+        </form>
+        <p class="small-note">Student accounts can be created here. Admin access must be assigned securely by the project owner.</p>
+      </div>
+      <div class="auth-side"><div class="side-icon">⌂</div><h2>Your campus,<br>connected.</h2><p>One place for attendance, marks, timetable, events and student feedback.</p></div>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="welcome-row"><div><span class="eyebrow">STUDENT & ADMIN PORTAL</span><h2 id="welcomeTitle">Dashboard</h2><p id="userLine" class="muted"></p></div><span id="roleBadge" class="role-badge">STUDENT</span></div>
+      <div id="studentDashboard" class="hidden">
+        <div class="stat-grid">
+          <article class="stat"><span>Attendance records</span><strong id="attendanceCount">—</strong><small>Records available</small></article>
+          <article class="stat"><span>Marks records</span><strong id="marksCount">—</strong><small>Published records</small></article>
+          <article class="stat"><span>Upcoming events</span><strong id="eventCount">—</strong><small>Campus updates</small></article>
+        </div>
+      </div>
+      <div id="adminDashboard" class="hidden">
+        <div class="notice success">Administrator access is active. Use the forms below to add records. Only authorized admins should have this role.</div>
+      </div>
+
+      <div class="dashboard-grid">
+        <section class="panel">
+          <div class="panel-heading"><div><span class="eyebrow">ACADEMICS</span><h3>Attendance</h3></div><span class="panel-icon">✓</span></div>
+          <div id="attendanceList" class="data-list"><p class="muted">Sign in to load attendance.</p></div>
+          <form id="attendanceForm" class="admin-form hidden">
+            <h4>Add attendance record</h4>
+            <label>Student user ID<input name="student_id" placeholder="Paste student's user ID" required></label>
+            <div class="form-row"><label>Subject<input name="subject" required></label><label>Date<input name="class_date" type="date" required></label></div>
+            <label>Status<select name="status"><option value="Present">Present</option><option value="Absent">Absent</option><option value="Late">Late</option></select></label>
+            <button class="btn btn-primary">Save attendance</button>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading"><div><span class="eyebrow">RESULTS</span><h3>Marks</h3></div><span class="panel-icon">▤</span></div>
+          <div id="marksList" class="data-list"><p class="muted">Sign in to load marks.</p></div>
+          <form id="marksForm" class="admin-form hidden">
+            <h4>Add marks</h4>
+            <label>Student user ID<input name="student_id" placeholder="Paste student's user ID" required></label>
+            <div class="form-row"><label>Subject<input name="subject" required></label><label>Marks<input name="score" type="number" min="0" max="100" required></label></div>
+            <button class="btn btn-primary">Save marks</button>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading"><div><span class="eyebrow">CAMPUS LIFE</span><h3>Timetable & Events</h3></div><span class="panel-icon">▦</span></div>
+          <div id="eventsList" class="data-list"><p class="muted">Sign in to load events.</p></div>
+          <form id="eventForm" class="admin-form hidden">
+            <h4>Add event / class item</h4>
+            <label>Title<input name="title" required></label>
+            <div class="form-row"><label>Date<input name="event_date" type="date" required></label><label>Time<input name="event_time" type="time"></label></div>
+            <label>Details<input name="details"></label>
+            <button class="btn btn-primary">Publish event</button>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading"><div><span class="eyebrow">YOUR VOICE</span><h3>Student Feedback</h3></div><span class="panel-icon">♡</span></div>
+          <form id="feedbackForm">
+            <label>Feedback topic<input name="topic" placeholder="e.g. Library facilities" required maxlength="100"></label>
+            <label>Your feedback<textarea name="message" rows="4" placeholder="Share your suggestion..." required maxlength="2000"></textarea></label>
+            <button class="btn btn-primary">Submit feedback</button>
+            <p id="feedbackMessage" class="message"></p>
+          </form>
+          <div id="adminFeedback" class="data-list hidden"></div>
+        </section>
+      </div>
+
+      <section class="panel chatbot" id="help">
+        <div class="panel-heading"><div><span class="eyebrow">SMART SUPPORT</span><h3>Campus AI Assistant</h3></div><span class="panel-icon">✧</span></div>
+        <p class="muted">Ask about campus services. The built-in demo answers common questions. A real AI service can be connected later.</p>
+        <div class="chat-row"><input id="chatInput" placeholder="Ask about library, timetable, attendance..."><button id="chatSend" class="btn btn-primary">Ask</button></div>
+        <div id="chatAnswer" class="chat-answer" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <section id="features" class="feature-strip">
+      <article><span>01</span><b>Student portal</b><p>Personal academic information.</p></article>
+      <article><span>02</span><b>Admin tools</b><p>Manage campus records.</p></article>
+      <article><span>03</span><b>Smart support</b><p>Quick answers and feedback.</p></article>
+    </section>
+  </main>
+  <footer>GM University · Smart Campus Management System <small>Student project prototype · Use official university data only with permission.</small></footer>
+  <script src="app.js"></script>
+</body>
+</html>
